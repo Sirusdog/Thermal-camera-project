@@ -2,11 +2,96 @@
 // By twistedfall
 use opencv::prelude::*;
 use opencv::{Result, highgui, videoio, imgproc, core};
+use std::vec;
+use rotary_switch_helper::{
+    PiInput, 
+    SwitchDefinition, 
+    RotaryDefinition,
+    rotary_encoder::Direction
+};
 
-//mod menu;
+use crate::menu::MenuItem;
+
+mod menu;
 mod camera;
 
+
+
 fn main() -> Result<()> {
+
+	let encoder_up: bool = false;
+	let encoder_down: bool = false;
+	let switch: bool = false;
+
+	//Taken from github.com/FLimburg/rotary-switch-helper/blob/main/README.md
+	fn handle_rotation(name: &str, direction: Direction) {
+		match direction {
+			Direction::Clockwise => encoder_up = true,
+			Direction::CounterClockwise => encoder_down = false,
+			Direction::None => {}
+			}
+		}
+
+	fn handle_switch(name: &str, pressed: bool) {
+		if pressed {
+			switch = true;
+		} else {
+			switch = false;
+			}
+		}
+
+	let rotary_encoder = RotaryDefinition {
+		name: "main_encoder".to_string(),
+		name_shifted: None,
+		dt_pin: 25,
+		clk_pin: 23,
+		sw_pin: None,
+		callback: handle_rotation
+	};
+
+	let encoder_switch = SwitchDefinition {
+		name: "button".to_string(),
+		name_long_press: none,
+		sw_pin: 24,
+		time_threshold: None,
+		callback: handle_switch
+	};
+
+	let color_map_names: Vec<&str> = vec![
+		"Autumn", 
+		"Bone",
+		"Jet",
+		"Winter",
+		"Rainbow",
+		"Ocean",
+		"Summer",
+		"Spring",
+		"Cool",
+		"HSV",
+		"Pink",
+		"Hot",
+		"Parula",
+		"Magma",
+		"Inferno",
+		"Plasma",
+		"Viridis",
+		"Cividis",
+		"Twilight",
+		"Twilight Shifted",
+		"Turbo",
+		"Deep green"
+		]; // Reverse references for each of the color pallets
+
+	let mode_names : Vec<&str> = vec![
+		"Raw output",
+		"Outline mode",
+		"Threshold mode",
+		"Adaptive Threshold"
+	];
+
+	let mut pallets_in_use: Vec<usize> = vec![1, 2, 4, 5, 11, 13, 21];
+
+	// Window and camera initialisation
 	let window = "video capture";
 	highgui::named_window(window, highgui::WINDOW_GUI_NORMAL)?;
     highgui::set_window_property(window, highgui::WND_PROP_FULLSCREEN, 1.0);
@@ -16,10 +101,22 @@ fn main() -> Result<()> {
 		panic!("Unable to open default camera!");
 	}
 
-
 	let mut current_menu_index: usize = 0;
+	let mut menu_size: usize = 10; // temp value
+	let mut show_menu: bool = false;
+	let mut item_selected: bool = false;
 
+	let menu: Vec<MenuItem> = vec![
+		menu::MenuItem::new_usize("pallet".to_string(), "Pallet".to_string(), menu::MenuTypes::MENU_INT, 0, pallets_in_use.len(), 0, pallets_in_use.len()),
+		menu::MenuItem::new_usize("mode".to_string(), "Rendering mode".to_string(), menu::MenuTypes, 0, 4, 0, 4)
+	];
+
+
+
+	// -------------- Main Loop --------------------------------
 	loop {
+
+		// Frame processing
 		let mut frame: Mat = Mat::default();
 		cam.read(&mut frame);
 		let frame_final: Mat = camera::pp_frame(&frame, imgproc::ColormapTypes::COLORMAP_HOT, camera::VisMode::VIS_THRESHOLD_ADAPTIVE);

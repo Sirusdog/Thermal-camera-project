@@ -1,13 +1,15 @@
 use opencv::prelude::*;
 use opencv::{imgproc, core};
 use std::time::SystemTime;
+use std::vec;
 
 #[derive(PartialEq, Eq)]
 pub enum VisMode{
     VIS_RAW = 0,
     VIS_OUTLINE = 1,
     VIS_THRESHOLD = 2,
-    VIS_THRESHOLD_ADAPTIVE = 3
+    VIS_THRESHOLD_ADAPTIVE = 3,
+    VIS_SPLIT_COLORS = 4
 }
 
 pub fn pp_frame(frame_in: &Mat, pallet: imgproc::ColormapTypes, visual_mode: VisMode) -> Mat {

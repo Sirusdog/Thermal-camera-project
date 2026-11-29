@@ -199,7 +199,7 @@ try:
     display = renderer((800, 500), (1,1), (1,1))
 except Exception as e:
     logger.warning("fucker exited with "+ e)
-"""
+
 try:
     while mainLoop:
         #img = cam.read()
@@ -379,4 +379,3 @@ finally:
     cam.stop()
     pygame.quit()
     sys.exit()
-"""

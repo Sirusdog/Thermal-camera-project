@@ -1,244 +1,230 @@
 use std::vec;
 
+
+#[derive(PartialEq, Eq)]
 pub enum MenuTypes {
-    MENU_INT = 0,
+    MENU_USIZE = 0,
     MENU_ARR = 1,
     MENU_BOOL = 2,
     MENU_FLOAT = 3,
     MENU_EXIT = 4,
-
 }
 
+#[derive(PartialEq, Eq)]
 pub enum ArbitTypes {
     AT_INT = 0,
     AT_BOOL = 1,
     AT_FLOAT = 2,
     AT_STRING = 3,
     AT_SPECIAL_STRING = 4,
+    AT_USIZE = 5,
+    AT_EMPTY = 6
 }
 
-struct ArbitraryType {
-    
+pub struct ArbitraryType {
     // get pythoned idiot
-    val: String,
+    pub val: String,
     held_type: ArbitTypes,
-    data_for: String,
+    data_for: Option<String>,
 }
 
-
-trait GSI {
-    fn increment(self);
-
-    fn decrement(self);
-
-    fn get(self) -> ArbitraryType;
-
-    fn set(self, val: Option<T>);
-
-    fn get_type(self) -> MenuTypes;
+impl ArbitraryType {
+    pub fn new(val: String) -> Self {
+        Self { val: val, held_type: ArbitTypes::AT_EMPTY, data_for: None }
+    }
 }
 
-pub struct MenuInt {
-    // Default variables shared will all menu types
+pub struct Dependancy { // Not currently implemented anywhere
+    // ONLY used for array or boolean-type menu items
+    depends_on: usize, // Which item number it actually depends on
+    value_arr: Option<usize>,
+    value_bool: Option<bool>
+}
+
+pub struct MenuItem {
     name: String,
     display_text: String,
-    item_type: MenuTypes, // = MenuTypes::MENU_INT,
-    current: u32,
-    maximum: u32,
-    minimum: u32
-}
+    item_type: MenuTypes,
 
-impl GSI for MenuInt {
-    fn get(mut self) -> ArbitraryType {
-        ArbitraryType{
-            val: self.current.to_string(),
-            held_type: ArbitTypes::AT_INT,
-            data_for: self.name
+    current_usize: usize, // oh how i hate strongly typed languages
+    current_bool: bool,
+    current_float: f64,
+
+    maximum_usize: usize,
+    minimum_usize: usize,
+    maximum_float: f64,
+    minimum_float: f64,
+
+    stepsize_usize: usize,
+    stepsize_float: f64
+} 
+
+impl MenuItem {
+    pub fn new_usize(name: String, display_text: String, 
+        item_type: MenuTypes, current_usize: usize, 
+        maxium_usize: usize, minimum_usize: usize, num_steps: usize) -> Self {
+        Self {
+            name: name,
+            display_text: display_text,
+            item_type: item_type,
+            current_usize: current_usize,
+            current_bool: false,
+            current_float: -1.0,
+            maximum_usize: maxium_usize,
+            minimum_usize: minimum_usize,
+            maximum_float: -1.0,
+            minimum_float: -1.0,
+            stepsize_usize: maxium_usize - minimum_usize / num_steps,
+            stepsize_float: 0.0
         }
     }
 
-    fn set(mut self, val: u32) {
-        self.current = val;
-    }
-
-    fn increment(mut self) {
-        self.current = self.current + 1;
-
-        if (self.current >= self.maximum) {
-            self.current = self.minimum;
+    pub fn new_bool(name: String, display_text: String,
+        item_type: MenuTypes, current_bool: bool) -> Self {
+        Self {
+            name: name,
+            display_text: display_text,
+            item_type: item_type,
+            current_usize: 0,
+            current_bool: current_bool,
+            current_float: -1.0,
+            maximum_usize: 0,
+            minimum_usize: 0,
+            maximum_float: 0.0,
+            minimum_float: 0.0,
+            stepsize_usize: 0,
+            stepsize_float: 0.0
         }
     }
 
-    fn decrement(mut self) {
-        self.current = self.current - 1;
-
-        if (self.current <= self.minimum) {
-            self.current = self.maximum;
+    pub fn new_float(name: String, display_text: String, 
+        item_type: MenuTypes, current_float: f64,
+        maximum_float: f64, minimum_float: f64, num_steps: f64) -> Self {
+        Self {
+            name: name,
+            display_text: display_text,
+            item_type: item_type,
+            current_usize: 0,
+            current_bool: false,
+            current_float: current_float,
+            maximum_usize: 0,
+            minimum_usize: 0,
+            maximum_float: maximum_float,
+            minimum_float: minimum_float,
+            stepsize_usize: 0,
+            stepsize_float: (maximum_float - minimum_float) / num_steps
         }
     }
 
-    fn get_type(self) -> MenuTypes{
-        return self.item_type;
-    }
-}
-
-pub struct MenuFloat {
-    // Default variables shared will all menu types
-    name: String,
-    display_text: String,
-    item_type: MenuTypes, // = MenuTypes::MENU_FLOAT,
-
-
-    current: f32,
-    maximum: f32,
-    minimum: f32,
-    step_size: f32
-}
-
-impl GSI for MenuFloat {
-    fn get(mut self) -> ArbitraryType {
-        ArbitraryType{
-            val: self.current.to_string(),
-            held_type: ArbitTypes::AT_FLOAT,
-            data_for: self.name
+    pub fn get(&self) -> ArbitraryType {
+        if (self.item_type == MenuTypes::MENU_USIZE) {
+            
+            return ArbitraryType { 
+                val: self.current_usize.to_string(), 
+                held_type: ArbitTypes::AT_USIZE, 
+                data_for: None
+            }
+        }
+        else if (self.item_type == MenuTypes::MENU_BOOL) {
+            return ArbitraryType { 
+                val: self.current_bool.to_string(), 
+                held_type: ArbitTypes::AT_BOOL, 
+                data_for: None
+            }
+        }
+        else if (self.item_type == MenuTypes::MENU_FLOAT) {
+            return ArbitraryType { 
+                val: self.current_float.to_string(), 
+                held_type: ArbitTypes::AT_FLOAT, 
+                data_for: None
+            }
+        }
+        else{
+            panic!("Item type found for something not yet implemented in function get.")
         }
     }
 
-    fn set(mut self, val: f32) {
-        self.current = val;
-    }
-
-    fn increment(mut self) {
-        self.current = self.current + self.step_size;
-
-        if (self.current >= self.maximum) {
-            self.current = self.minimum;
+    pub fn set(&mut self, val_in: ArbitraryType) {
+        if (self.item_type == MenuTypes::MENU_USIZE) {
+            self.current_usize = val_in.val.parse().unwrap();
+        }
+        else if (self.item_type == MenuTypes::MENU_BOOL) {
+            self.current_bool = val_in.val.parse().unwrap();
+        }
+        else if (self.item_type == MenuTypes::MENU_FLOAT) {
+            self.current_float = val_in.val.parse().unwrap();
+        }
+        else{
+            panic!("Item type found for something not yet implemented in function get.")
         }
     }
 
-    fn decrement(mut self) {
-        self.current = self.current - self.step_size;
-
-        if (self.current <= self.minimum) {
-            self.current = self.maximum;
+    pub fn increment(&mut self) {
+        if (self.item_type == MenuTypes::MENU_USIZE) {
+            self.current_usize = self.current_usize + self.stepsize_usize;
+            if (self.current_usize > self.maximum_usize) {
+                self.current_usize = self.minimum_usize
+            }
+        }
+        else if (self.item_type == MenuTypes::MENU_BOOL) {
+            self.current_bool = !self.current_bool;
+        }
+        else if (self.item_type == MenuTypes::MENU_FLOAT) {
+            self.current_float = self.current_float + self.stepsize_float;
+            if (self.current_float > self.maximum_float) {
+                self.current_float = self.minimum_float
+            }
+        }
+        else{
+            panic!("Item type found for something not yet implemented in function get.")
         }
     }
 
-    fn get_type(self) -> MenuTypes{
-        return self.item_type;
-    }
-}
-
-pub struct MenuArr {
-    // Default variables shared will all menu types
-    name: String,
-    display_text: String,
-    item_type: MenuTypes, // = MenuTypes::MENU_ARR,
-
-
-    current: u32,
-    vals: Vec<String>
-}
-
-impl GSI for MenuArr {
-    fn get(mut self) -> ArbitraryType {
-        ArbitraryType{
-            val: <String as Clone>::clone(&self.vals[self.current as usize]),
-            held_type: ArbitTypes::AT_STRING,
-            data_for: self.name
+    pub fn decrement(&mut self) {
+        if (self.item_type == MenuTypes::MENU_USIZE) {
+            self.current_usize = self.current_usize - self.stepsize_usize;
+            if (self.current_usize < self.minimum_usize) {
+                self.current_usize = self.minimum_usize
+            }
+        }
+        else if (self.item_type == MenuTypes::MENU_BOOL) {
+            self.current_bool = !self.current_bool;
+        }
+        else if (self.item_type == MenuTypes::MENU_FLOAT) {
+            self.current_float = self.current_float - self.stepsize_float;
+            if (self.current_float < self.minimum_float) {
+                self.current_float = self.maximum_float
+            }
+        }
+        else{
+            panic!("Item type found for something not yet implemented in function get.")
         }
     }
 
-    fn set(mut self, val:u32) {
-        self.current = val;
+    //pub fn change_max(&mut self, new_max: ArbitraryType) {
+    //    if (self.item_type == MenuTypes::MENU_USIZE) {
+    //        self.maximum_usize = new_max.val.parse().unwrap();
+    //        if (self.current_usize > self.maximum_usize) {
+    //            self.current_usize = self.minimum_usize
+    //        }
+    //    }
+    //    else if (self.item_type == MenuTypes::MENU_BOOL) {
+    //        self.current_bool = !self.current_bool;
+    //    }
+    //    else if (self.item_type == MenuTypes::MENU_FLOAT) {
+    //        self.maximum_usize = new_max.val.parse().unwrap();
+    //        if (self.current_float > self.maximum_float) {
+    //            self.current_float = self.minimum_float
+    //        }
+    //    }
+    //    panic!("Item type found for something not yet implemented in function set.")
+    //}
+
+    pub fn update_display_text(&mut self, new_text: String) {
+        self.display_text = new_text
     }
 
-    fn increment(mut self) {
-        self.current = self.current + 1;
-
-        if (self.current >= self.vals.len() as u32) {
-            self.current = 0;
-        }
-    }
-
-    fn decrement(mut self) {
-        self.current = self.current - 1;
-
-        if (self.current <= 0) {
-            self.current = self.vals.len() as u32;
-        }
-    }
-    
-    fn get_type(self) -> MenuTypes{
-        return self.item_type;
-    }
-}
-
-pub struct MenuBool {
-    // Default variables shared will all menu types
-    name: String,
-    display_text: String,
-    item_type: MenuTypes, // = MenuTypes::MENU_BOOL,
-
-    current: bool
-
-}
-
-impl GSI for MenuBool {
-    fn get(mut self) -> ArbitraryType {
-        ArbitraryType{
-            val: self.current.to_string(),
-            held_type: ArbitTypes::AT_BOOL,
-            data_for: self.name
-        }
-    }
-
-    fn set(mut self, val: bool) {
-        self.current = val;
-    }
-
-    fn increment(mut self) {
-        !self.current;
-    }
-
-    fn decrement(mut self) {
-        !self.current;
-    }
-    
-    fn get_type(self) -> MenuTypes{
-        return self.item_type;
-    }
-}
-
-pub struct MenuExit {
-    // Default variables shared will all menu types
-    name: String,
-    display_text: String,
-    item_type: MenuTypes, // = MenuTypes::MENU_EXIT
-}
-
-impl GSI for MenuExit {
-    fn get(mut self) -> ArbitraryType {
-        ArbitraryType{
-            val: 1.to_string(),
-            held_type: ArbitTypes::AT_SPECIAL_STRING,
-            data_for: self.name
-        }
-    }
-
-    fn set(mut self, val: bool) {
-
-    }
-
-    fn increment(mut self) {
-
-    }
-
-    fn decrement(mut self) {
-
-    }
-    
-    fn get_type(self) -> MenuTypes{
-        return self.item_type;
+    pub fn get_display_text(&self) -> String {
+        return self.display_text.clone()
     }
 }
