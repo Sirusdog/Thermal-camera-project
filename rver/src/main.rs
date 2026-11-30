@@ -2,6 +2,7 @@
 // By twistedfall
 use opencv::prelude::*;
 use opencv::{Result, highgui, videoio, imgproc, core};
+use std::thread::current;
 use std::vec;
 use rotary_switch_helper::{
     PiInput, 
@@ -102,11 +103,10 @@ fn main() -> Result<()> {
 	}
 
 	let mut current_menu_index: usize = 0;
-	let mut menu_size: usize = 10; // temp value
 	let mut show_menu: bool = false;
 	let mut item_selected: bool = false;
 
-	let menu: Vec<MenuItem> = vec![
+	let menu_vec: Vec<MenuItem> = vec![
 		menu::MenuItem::new_usize("pallet".to_string(), "Pallet".to_string(), menu::MenuTypes::MENU_INT, 0, pallets_in_use.len(), 0, pallets_in_use.len()),
 		menu::MenuItem::new_usize("mode".to_string(), "Rendering mode".to_string(), menu::MenuTypes, 0, 4, 0, 4)
 	];
@@ -115,8 +115,46 @@ fn main() -> Result<()> {
 
 	// -------------- Main Loop --------------------------------
 	loop {
+		if (switch && !show_menu) {
+			show_menu = false;
+			switch = false;
+		}
+		else if (switch && item_selected) {
+			item_selected = false;
+			switch = false;
+		}
+		else if (switch) {
+			item_selected = true;
+			switch = false;
+		}
 
-		// Frame processing
+		if (encoder_up == true) {
+			current_menu_index += 1;
+			if current_menu_index <= menu_vec.len() {
+				current_menu_index = 0;
+			}
+		}
+		else if (encoder_down == true) {
+			current_menu_index -= 1;
+			if current_menu_index > 0 {
+				current_menu_index = menu_vec.len() - 1;
+			}
+		}
+		else {
+			let current_menu_item = &mut menu_vec[current_menu_index];
+			current_menu_item.update_display_text(current_menu_item.get().to_string());
+
+			if encoder_up {
+				current_menu_item.increment();
+				encoder_up = false;
+				
+			}
+			else if encoder_down {
+				current_menu_item.decrement();
+				encoder_down = false;
+			}
+		}
+		// Gets the frame and processes it.
 		let mut frame: Mat = Mat::default();
 		cam.read(&mut frame);
 		let frame_final: Mat = camera::pp_frame(&frame, imgproc::ColormapTypes::COLORMAP_HOT, camera::VisMode::VIS_THRESHOLD_ADAPTIVE);

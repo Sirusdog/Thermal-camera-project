@@ -161,7 +161,7 @@ impl MenuItem {
 
     pub fn increment(&mut self) {
         if (self.item_type == MenuTypes::MENU_USIZE) {
-            self.current_usize = self.current_usize + self.stepsize_usize;
+            self.current_usize += self.stepsize_usize;
             if (self.current_usize > self.maximum_usize) {
                 self.current_usize = self.minimum_usize
             }
@@ -170,7 +170,7 @@ impl MenuItem {
             self.current_bool = !self.current_bool;
         }
         else if (self.item_type == MenuTypes::MENU_FLOAT) {
-            self.current_float = self.current_float + self.stepsize_float;
+            self.current_float += self.stepsize_float;
             if (self.current_float > self.maximum_float) {
                 self.current_float = self.minimum_float
             }
@@ -182,7 +182,7 @@ impl MenuItem {
 
     pub fn decrement(&mut self) {
         if (self.item_type == MenuTypes::MENU_USIZE) {
-            self.current_usize = self.current_usize - self.stepsize_usize;
+            self.current_usize -= self.stepsize_usize;
             if (self.current_usize < self.minimum_usize) {
                 self.current_usize = self.minimum_usize
             }
@@ -191,7 +191,7 @@ impl MenuItem {
             self.current_bool = !self.current_bool;
         }
         else if (self.item_type == MenuTypes::MENU_FLOAT) {
-            self.current_float = self.current_float - self.stepsize_float;
+            self.current_float -= self.stepsize_float;
             if (self.current_float < self.minimum_float) {
                 self.current_float = self.maximum_float
             }
