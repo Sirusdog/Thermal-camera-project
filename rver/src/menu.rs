@@ -227,4 +227,8 @@ impl MenuItem {
     pub fn get_display_text(&self) -> String {
         return self.display_text.clone()
     }
+
+    pub fn get_name(&self) -> String {
+        return self.name.clone()
+    }
 }

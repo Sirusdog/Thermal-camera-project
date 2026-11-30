@@ -107,14 +107,15 @@ fn main() -> Result<()> {
 	let mut item_selected: bool = false;
 
 	let menu_vec: Vec<MenuItem> = vec![
-		menu::MenuItem::new_usize("pallet".to_string(), "Pallet".to_string(), menu::MenuTypes::MENU_INT, 0, pallets_in_use.len(), 0, pallets_in_use.len()),
-		menu::MenuItem::new_usize("mode".to_string(), "Rendering mode".to_string(), menu::MenuTypes, 0, 4, 0, 4)
+		menu::MenuItem::new_usize("pallet".to_string(), "Pallet".to_string(), menu::MenuTypes::MENU_USIZE, 0, pallets_in_use.len(), 0, pallets_in_use.len()),
+		menu::MenuItem::new_usize("mode".to_string(), "Rendering mode".to_string(), menu::MenuTypes::MENU_USIZE, 0, 4, 0, 4)
 	];
 
 
 
 	// -------------- Main Loop --------------------------------
 	loop {
+		// Logic for showing/hiding the menu, selecting an item or incrementing/decrementing it or some respective value.
 		if (switch && !show_menu) {
 			show_menu = false;
 			switch = false;
@@ -147,13 +148,13 @@ fn main() -> Result<()> {
 			if encoder_up {
 				current_menu_item.increment();
 				encoder_up = false;
-				
 			}
 			else if encoder_down {
 				current_menu_item.decrement();
 				encoder_down = false;
 			}
 		}
+
 		// Gets the frame and processes it.
 		let mut frame: Mat = Mat::default();
 		cam.read(&mut frame);
