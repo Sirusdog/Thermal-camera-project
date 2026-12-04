@@ -44,6 +44,7 @@ pub struct Dependancy { // Not currently implemented anywhere
 pub struct MenuItem {
     name: String,
     display_text: String,
+    default_display_text: String,
     item_type: MenuTypes,
 
     current_usize: usize, // oh how i hate strongly typed languages
@@ -66,6 +67,7 @@ impl MenuItem {
         Self {
             name: name,
             display_text: display_text,
+            default_display_text: display_text,
             item_type: item_type,
             current_usize: current_usize,
             current_bool: false,
@@ -84,6 +86,7 @@ impl MenuItem {
         Self {
             name: name,
             display_text: display_text,
+            default_display_text: display_text,
             item_type: item_type,
             current_usize: 0,
             current_bool: current_bool,
@@ -103,6 +106,7 @@ impl MenuItem {
         Self {
             name: name,
             display_text: display_text,
+            default_display_text: display_text,
             item_type: item_type,
             current_usize: 0,
             current_bool: false,
@@ -226,5 +230,9 @@ impl MenuItem {
 
     pub fn get_display_text(&self) -> String {
         return self.display_text.clone()
+    }
+
+    pub fn reset_display_text(&mut self) {
+        self.display_text = self.default_display_text
     }
 }

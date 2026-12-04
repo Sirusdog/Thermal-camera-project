@@ -17,7 +17,6 @@ mod menu;
 mod camera;
 
 
-
 fn main() -> Result<()> {
 
 	let encoder_up: bool = false;
@@ -158,6 +157,17 @@ fn main() -> Result<()> {
 		let mut frame: Mat = Mat::default();
 		cam.read(&mut frame);
 		let frame_final: Mat = camera::pp_frame(&frame, imgproc::ColormapTypes::COLORMAP_HOT, camera::VisMode::VIS_THRESHOLD_ADAPTIVE);
+
+		if show_menu {
+			let text_size: core::Size = imgproc::get_text_size(
+				current_menu_item.get_display_text().as_str(),
+				imgproc::FONT_HERSHEY_PLAIN,
+				1.0,
+				3 as i32,
+				0 as i32
+			);
+		}
+
         highgui::imshow(window, &frame_final);
 		let key = highgui::wait_key(10)?;
 		if key > 0 && key != 255 {
