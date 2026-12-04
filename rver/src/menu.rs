@@ -234,6 +234,7 @@ impl MenuItem {
 
     pub fn reset_display_text(&mut self) {
         self.display_text = self.default_display_text
+    }
     pub fn get_name(&self) -> String {
         return self.name.clone()
     }
